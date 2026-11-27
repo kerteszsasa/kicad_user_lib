@@ -15,6 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, TextIO
 
+from release_target import (
+    ReleaseCancelled, choose_release_target, publish_release,
+)
+
 
 KICAD_CLI = "kicad-cli"
 BOM_PRESET_NAME = "IDATA_BOM_VIEW"
@@ -300,11 +304,15 @@ def validate_bom_preset(project_file: str | Path) -> str:
     return BOM_PRESET_NAME
 
 
-def artifact_paths(files: ProjectFiles) -> ArtifactPaths:
-    output_directory = files.project_directory / "DOC"
-    project_name = files.project_directory.name
+def artifact_paths(
+    files: ProjectFiles, *, release_directory: Path | None = None,
+    release_name: str | None = None,
+) -> ArtifactPaths:
+    release_directory = release_directory if release_directory is not None else files.project_directory
+    output_directory = release_directory / "DOC"
+    project_name = release_name if release_name is not None else files.project_directory.name
     production_directory = files.project_directory / "production"
-    production_output_directory = files.project_directory / "PRODUCTION"
+    production_output_directory = release_directory / "PRODUCTION"
     return ArtifactPaths(
         output_directory=output_directory,
         plot_file=output_directory / f"{project_name}.pdf",
@@ -315,7 +323,7 @@ def artifact_paths(files: ProjectFiles) -> ArtifactPaths:
         production_directory=production_directory,
         gerber_file=production_output_directory / f"{project_name}_Gerber.zip",
         positions_file=production_output_directory / f"{project_name}_Positions.csv",
-        release_archive_file=files.project_directory / f"{project_name}.zip",
+        release_archive_file=release_directory / f"{project_name}.zip",
     )
 
 
@@ -557,7 +565,7 @@ def _run_interactive_html_bom(
         str(input_file),
         "--no-browser",
         "--dest-dir",
-        "DOC",
+        str(output_file.parent.resolve()),
         "--name-format",
         output_file.stem,
     ]
@@ -998,8 +1006,13 @@ def run_release(
 
     try:
         files = find_project_files(project_path)
-        paths = artifact_paths(files)
-        _clean_previous_release_outputs(paths)
+        target = choose_release_target(
+            files.project_directory, files.schematic_file,
+            input_stream=input_stream, output_stream=output_stream,
+        )
+        paths = artifact_paths(files, release_directory=target.directory, release_name=target.name)
+        if not target.versioned:
+            _clean_previous_release_outputs(paths)
         erc_result = run_check(
             "ERC", files.schematic_file, runner=runner, output_stream=output_stream
         )
@@ -1033,15 +1046,28 @@ def run_release(
         interactive_html_bom_command = interactive_html_bom_finder()
         fabrication_toolkit_command = fabrication_toolkit_finder()
         ssconvert_command = ssconvert_finder()
-    except (CheckExecutionError, ValueError) as exc:
+    except (ReleaseCancelled, KeyboardInterrupt):
+        print("Release stopped.", file=output_stream)
+        return 1
+    except (CheckExecutionError, ValueError, OSError) as exc:
         print(f"Error: {exc}", file=output_stream)
         return 2
 
     print("Starting release.", file=output_stream)
+    staging = None
+    release_exit_code = 0
     try:
+        generation_paths = paths
+        if target.versioned:
+            staging = tempfile.TemporaryDirectory(
+                prefix=".idata_release_", dir=files.project_directory.parent,
+            )
+            generation_paths = artifact_paths(
+                files, release_directory=Path(staging.name), release_name=target.name,
+            )
         generate_artifacts(
             files,
-            paths,
+            generation_paths,
             runner=runner,
             board2pdf_command=board2pdf_command,
             interactive_html_bom_command=interactive_html_bom_command,
@@ -1049,10 +1075,28 @@ def run_release(
             ssconvert_command=ssconvert_command,
             output_stream=output_stream,
         )
-        _create_release_archive(paths)
-    except CheckExecutionError as exc:
+        _create_release_archive(generation_paths)
+        if target.versioned:
+            publish_release(Path(staging.name), target)
+    except (ReleaseCancelled, KeyboardInterrupt):
+        print("Release stopped.", file=output_stream)
+        release_exit_code = 1
+    except (CheckExecutionError, ValueError, OSError) as exc:
         print(f"Error: {exc}", file=output_stream)
-        return 2
+        release_exit_code = 2
+    finally:
+        if staging is not None:
+            try:
+                staging.cleanup()
+            except OSError as exc:
+                print(
+                    f"Error: Could not remove temporary release directory {staging.name}: {exc}",
+                    file=output_stream,
+                )
+                release_exit_code = 2
+
+    if release_exit_code:
+        return release_exit_code
 
     print(
         f"Created {paths.plot_file}, {paths.bom_file}, {paths.bom_xls_file}, "

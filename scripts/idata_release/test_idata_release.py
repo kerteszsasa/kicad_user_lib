@@ -425,7 +425,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("n\n"),
+                input_stream=io.StringIO("2\nn\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -450,7 +450,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -484,7 +484,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("yes\n"),
+                input_stream=io.StringIO("2\nyes\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -522,7 +522,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("yes\n"),
+                input_stream=io.StringIO("2\nyes\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -552,7 +552,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("\n"),
+                input_stream=io.StringIO("2\n\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -580,7 +580,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("no\n"),
+                input_stream=io.StringIO("2\nno\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -604,7 +604,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -682,7 +682,8 @@ class ReleaseFlowTests(unittest.TestCase):
         interactive_command = interactive_html_bom_commands[0]
         self.assertIn("--no-browser", interactive_command)
         self.assertEqual(
-            interactive_command[interactive_command.index("--dest-dir") + 1], "DOC"
+            Path(interactive_command[interactive_command.index("--dest-dir") + 1]),
+            doc_directory,
         )
         self.assertEqual(
             interactive_command[interactive_command.index("--name-format") + 1], "Demo"
@@ -728,7 +729,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -760,7 +761,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=missing_interactive_html_bom,
@@ -786,7 +787,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -825,7 +826,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -849,7 +850,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -886,7 +887,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -919,7 +920,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -952,7 +953,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -984,7 +985,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1014,7 +1015,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 board2pdf_finder=missing_board2pdf,
@@ -1041,7 +1042,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1074,7 +1075,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1108,7 +1109,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("\n"),
+                input_stream=io.StringIO("2\n\n"),
                 output_stream=io.StringIO(),
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1143,7 +1144,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO("n\n"),
+                input_stream=io.StringIO("2\nn\n"),
                 output_stream=io.StringIO(),
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1171,7 +1172,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
@@ -1198,7 +1199,7 @@ class ReleaseFlowTests(unittest.TestCase):
 
             exit_code = run_release(
                 project_directory,
-                input_stream=io.StringIO(),
+                input_stream=io.StringIO("2\n"),
                 output_stream=output,
                 runner=runner,
                 interactive_html_bom_finder=available_interactive_html_bom_finder,
